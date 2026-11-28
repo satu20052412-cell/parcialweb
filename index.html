@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Rescate Animal 3D: Un Hogar para Todos</title>
+  <meta name="description" content="Videojuego 3D interactivo en Three.js donde rescatas animales abandonados y los llevas a salvo al refugio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- Contenedor del lienzo 3D -->
+  <div id="game-canvas-container"></div>
+
+  <!-- HUD SUPERPUESTO (INTERFAZ DE JUEGO) -->
+  <div id="hud" class="ui-layer hidden">
+    <!-- Barra superior -->
+    <header class="hud-top-bar">
+      <!-- Marca y título -->
+      <div class="hud-brand">
+        <div class="brand-icon">🐾</div>
+        <div class="brand-texts">
+          <h1 class="brand-title">Rescate Animal 3D</h1>
+          <span class="brand-subtitle">Refugio "La Esperanza"</span>
+        </div>
+      </div>
+
+      <!-- Tarjetas de estado -->
+      <div class="hud-stats">
+        <div class="stat-card" title="Animales siguiendo al rescatista">
+          <span class="stat-icon">🐕</span>
+          <div class="stat-info">
+            <span class="stat-label">Rescatados</span>
+            <span class="stat-value" id="hud-rescued">0 / 6</span>
+          </div>
+        </div>
+
+        <div class="stat-card" title="Animales entregados y a salvo en el refugio">
+          <span class="stat-icon">🏡</span>
+          <div class="stat-info">
+            <span class="stat-label">A Salvo</span>
+            <span class="stat-value" id="hud-delivered">0 / 6</span>
+          </div>
+        </div>
+
+        <div class="stat-card" title="Paquetes de comida recolectados">
+          <span class="stat-icon">🥫</span>
+          <div class="stat-info">
+            <span class="stat-label">Comida</span>
+            <span class="stat-value" id="hud-food">0 / 3</span>
+          </div>
+        </div>
+
+        <div class="stat-card highlight" title="Puntuación acumulada">
+          <span class="stat-icon">⭐</span>
+          <div class="stat-info">
+            <span class="stat-label">Puntos</span>
+            <span class="stat-value" id="hud-score">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card time-card" title="Tiempo de partida">
+          <span class="stat-icon">⏱️</span>
+          <div class="stat-info">
+            <span class="stat-label">Tiempo</span>
+            <span class="stat-value" id="hud-time">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de utilidades superiores -->
+      <div class="hud-top-actions">
+        <button id="btn-audio-toggle" class="icon-btn" title="Activar/Silenciar sonido" aria-label="Sonido">
+          <span id="audio-icon">🔊</span>
+        </button>
+        <button id="btn-help" class="icon-btn" title="Controles y Ayuda" aria-label="Ayuda">
+          <span>❓</span>
+        </button>
+        <button id="btn-pause" class="icon-btn primary" title="Pausar juego (Esc)" aria-label="Pausa">
+          <span>⏸️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel de misiones flotante -->
+    <aside class="hud-missions-panel">
+      <div class="missions-header">
+        <span class="mission-star">📋</span>
+        <h3>Misiones Activas</h3>
+        <span id="overall-percentage" class="mission-pct">0%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div id="overall-progress-bar" class="progress-bar-fill"></div>
+      </div>
+      <ul class="missions-list">
+        <li id="mission-rescue" class="mission-item">
+          <div class="mission-check">⭕</div>
+          <div class="mission-text">
+            <span class="mission-name">Encontrar animales abandonados</span>
+            <span class="mission-sub" id="mission-rescue-sub">0 de 6 encontrados</span>
+          </div>
+        </li>
+        <li id="mission-food" class="mission-item">
+          <div class="mission-check">⭕</div>
+          <div class="mission-text">
+            <span class="mission-name">Recolectar alimento nutritivo</span>
+            <span class="mission-sub" id="mission-food-sub">0 de 3 paquetes</span>
+          </div>
+        </li>
+        <li id="mission-deliver" class="mission-item">
+          <div class="mission-check">⭕</div>
+          <div class="mission-text">
+            <span class="mission-name">Llevarlos a la Zona Segura</span>
+            <span class="mission-sub" id="mission-deliver-sub">0 de 6 a salvo</span>
+          </div>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Notificaciones flotantes tipo Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Indicador contextual de interacción (centro-inferior) -->
+    <div id="interaction-prompt" class="interaction-prompt hidden">
+      <div class="interaction-key">E</div>
+      <div class="interaction-details">
+        <span class="interaction-title" id="interaction-title">¡Animal cerca!</span>
+        <span class="interaction-subtitle" id="interaction-subtitle">Pulsa E para interactuar</span>
+      </div>
+    </div>
+
+    <!-- Guía rápida de controles en esquina inferior izquierda -->
+    <div class="hud-controls-hint">
+      <span class="hint-item"><kbd>W</kbd> Adelante</span>
+      <span class="hint-item"><kbd>S</kbd> Atrás</span>
+      <span class="hint-item"><kbd>A</kbd> Izq</span>
+      <span class="hint-item"><kbd>D</kbd> Der</span>
+      <span class="hint-item"><kbd>Shift</kbd> Correr</span>
+      <span class="hint-item"><kbd>E</kbd> Acción</span>
+      <span class="hint-item"><kbd>Ratón</kbd> Cámara</span>
+    </div>
+
+    <!-- CONTROLES TÁCTILES PARA MÓVILES Y PANTALLAS TÁCTILES -->
+    <div id="mobile-controls" class="mobile-controls">
+      <!-- Joystick virtual (zona izquierda) -->
+      <div id="joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-stick" class="joystick-stick"></div>
+        </div>
+      </div>
+
+      <!-- Botones táctiles de acción (zona derecha) -->
+      <div class="mobile-action-buttons">
+        <button id="btn-touch-sprint" class="touch-btn sprint-btn" aria-label="Correr">
+          <span>🏃</span>
+          <small>Sprint</small>
+        </button>
+        <button id="btn-touch-action" class="touch-btn action-btn" aria-label="Interactuar">
+          <span>🐾</span>
+          <small>Acción [E]</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE INICIO (MENU PRINCIPAL) -->
+  <div id="start-screen" class="ui-layer modal-backdrop active">
+    <div class="modal-card start-card">
+      <div class="start-badge">🌿 Aventura 3D Solidaria</div>
+      <h1 class="game-main-title">Rescate Animal 3D</h1>
+      <h2 class="game-subtitle">Un Hogar para Todos</h2>
+      
+      <div class="start-story-box">
+        <p>
+          ¡Bienvenido al Refugio La Esperanza! Seis pequeños animales (4 perros y 2 gatos) se han extraviado en los alrededores de la villa. 
+          Explora los senderos, recoge paquetes de comida y rescata a cada uno de ellos para trasladarlos a la <strong>Zona Segura</strong> del refugio.
+        </p>
+      </div>
+
+      <div class="game-features-grid">
+        <div class="feature-item">
+          <span class="feature-icon">🐶</span>
+          <strong>4 Perros</strong>
+          <small>Max, Luna, Rocky y Toby</small>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🐱</span>
+          <strong>2 Gatos</strong>
+          <small>Misi y Sombra</small>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🥫</span>
+          <strong>Alimentos</strong>
+          <small>Recoge provisiones</small>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🏡</span>
+          <strong>Zona Segura</strong>
+          <small>Llévalos al refugio</small>
+        </div>
+      </div>
+
+      <!-- Récord previo -->
+      <div id="start-high-score" class="high-score-banner">
+        <span>🏆 Mejor Puntuación: <strong id="best-score-display">0 pts</strong></span>
+      </div>
+
+      <div class="start-buttons">
+        <button id="btn-start-game" class="btn btn-primary btn-large">
+          <span class="btn-icon">🎮</span> ¡JUGAR AHORA!
+        </button>
+        <button id="btn-open-instructions" class="btn btn-secondary">
+          <span class="btn-icon">📖</span> Instrucciones y Controles
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PAUSA -->
+  <div id="pause-screen" class="ui-layer modal-backdrop hidden">
+    <div class="modal-card pause-card">
+      <div class="modal-header">
+        <span class="pause-icon">⏸️</span>
+        <h2>Juego en Pausa</h2>
+      </div>
+
+      <p class="modal-desc">El refugio espera por ti. Tómate un respiro cuando lo necesites.</p>
+
+      <div class="pause-stats-summary">
+        <div class="pause-stat">
+          <span class="pause-stat-val" id="pause-rescued-val">0 / 6</span>
+          <span class="pause-stat-lbl">Rescatados</span>
+        </div>
+        <div class="pause-stat">
+          <span class="pause-stat-val" id="pause-delivered-val">0 / 6</span>
+          <span class="pause-stat-lbl">A Salvo</span>
+        </div>
+        <div class="pause-stat">
+          <span class="pause-stat-val" id="pause-food-val">0 / 3</span>
+          <span class="pause-stat-lbl">Comida</span>
+        </div>
+      </div>
+
+      <div class="modal-actions-column">
+        <button id="btn-resume" class="btn btn-primary btn-large">
+          <span class="btn-icon">▶️</span> CONTINUAR
+        </button>
+        <button id="btn-restart" class="btn btn-outline">
+          <span class="btn-icon">🔄</span> REINICIAR PARTIDA
+        </button>
+        <button id="btn-instructions-pause" class="btn btn-outline">
+          <span class="btn-icon">❓</span> VER CONTROLES
+        </button>
+        <button id="btn-quit-menu" class="btn btn-secondary">
+          <span class="btn-icon">🏠</span> VOLVER AL MENÚ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE INSTRUCCIONES / AYUDA -->
+  <div id="instructions-modal" class="ui-layer modal-backdrop hidden">
+    <div class="modal-card instructions-card">
+      <div class="modal-header">
+        <span class="modal-title-icon">🧭</span>
+        <h2>Guía del Rescatista</h2>
+      </div>
+
+      <div class="instructions-content">
+        <div class="instruction-section">
+          <h3>🎮 Controles de Teclado y Ratón</h3>
+          <table class="controls-table">
+            <tr>
+              <td><kbd>W</kbd> o <kbd>↑</kbd></td>
+              <td>Avanzar hacia adelante</td>
+            </tr>
+            <tr>
+              <td><kbd>S</kbd> o <kbd>↓</kbd></td>
+              <td>Retroceder hacia atrás</td>
+            </tr>
+            <tr>
+              <td><kbd>A</kbd> o <kbd>←</kbd></td>
+              <td>Desplazar hacia la izquierda</td>
+            </tr>
+            <tr>
+              <td><kbd>D</kbd> o <kbd>→</kbd></td>
+              <td>Desplazar hacia la derecha</td>
+            </tr>
+            <tr>
+              <td><kbd>Shift</kbd> (Mantener)</td>
+              <td>Correr velozmente</td>
+            </tr>
+            <tr>
+              <td><kbd>E</kbd> o <kbd>Espacio</kbd></td>
+              <td>Interactuar / Rescatar animal / Recoger comida / Entregar en refugio</td>
+            </tr>
+            <tr>
+              <td><kbd>Arrastrar Ratón</kbd></td>
+              <td>Girar y rotar la cámara libremente</td>
+            </tr>
+            <tr>
+              <td><kbd>Esc</kbd> o <kbd>P</kbd></td>
+              <td>Pausar la partida</td>
+            </tr>
+            <tr>
+              <td><kbd>M</kbd></td>
+              <td>Silenciar o activar música y efectos</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="instruction-section">
+          <h3>📱 Controles en Dispositivos Táctiles</h3>
+          <p>Usa el joystick flotante izquierdo para desplazarte y el botón de huella <span class="touch-inline-icon">🐾</span> para interactuar con animales o recoger alimento. Arrastra sobre la pantalla para orientar la vista.</p>
+        </div>
+
+        <div class="instruction-section">
+          <h3>🎯 Mecánicas y Consejos</h3>
+          <ul class="tips-list">
+            <li><strong>Acércate a los animales:</strong> Cuando estés a poca distancia verás un indicador brillante y un aviso. Pulsa <kbd>E</kbd> para rescatarlo; te seguirá fielmente.</li>
+            <li><strong>Recoge comida:</strong> Los sacos dorados de alimento aumentan tu puntuación y completan la misión secundaria.</li>
+            <li><strong>Llévalos a la Zona Segura:</strong> Dirígete al patio principal del refugio (señalado con un círculo brillante de flores y banderines) y pulsa <kbd>E</kbd> para ponerlos a salvo en sus casetas y camitas.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-close-instructions" class="btn btn-primary">
+          ¡Entendido, volver!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA FINAL DE VICTORIA -->
+  <div id="victory-screen" class="ui-layer modal-backdrop hidden">
+    <div class="modal-card victory-card">
+      <div class="victory-confetti-badge">🎉 ¡MISIÓN CUMPLIDA! 🎉</div>
+      <h1 class="victory-title">¡Todos a Salvo!</h1>
+      <p class="victory-desc">
+        Has demostrado ser un rescatista excepcional. Los 6 animales ahora tienen un hogar seguro, comida y mucho cariño en el Refugio La Esperanza.
+      </p>
+
+      <div class="victory-stars">
+        <span class="star-item">⭐</span>
+        <span class="star-item">⭐</span>
+        <span class="star-item">⭐</span>
+      </div>
+
+      <div class="victory-results-grid">
+        <div class="result-box">
+          <span class="result-icon">🐕</span>
+          <span class="result-number" id="vic-rescued">6 / 6</span>
+          <span class="result-label">Animales Rescatados</span>
+        </div>
+        <div class="result-box">
+          <span class="result-icon">🥫</span>
+          <span class="result-number" id="vic-food">3 / 3</span>
+          <span class="result-label">Comida Recogida</span>
+        </div>
+        <div class="result-box">
+          <span class="result-icon">⏱️</span>
+          <span class="result-number" id="vic-time">02:30</span>
+          <span class="result-label">Tiempo Total</span>
+        </div>
+        <div class="result-box highlight-box">
+          <span class="result-icon">🏆</span>
+          <span class="result-number" id="vic-score">2,500</span>
+          <span class="result-label">Puntuación Final</span>
+        </div>
+      </div>
+
+      <div id="vic-new-record" class="new-record-tag hidden">
+        ✨ ¡NUEVO RÉCORD PERSONAL GUARDADO! ✨
+      </div>
+
+      <div class="victory-actions">
+        <button id="btn-play-again" class="btn btn-primary btn-large">
+          <span class="btn-icon">🔄</span> VOLVER A JUGAR
+        </button>
+        <button id="btn-victory-menu" class="btn btn-secondary">
+          <span class="btn-icon">🏠</span> MENÚ PRINCIPAL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script principal del juego -->
+  <script src="script.js"></script>
+</body>
+</html>
+
