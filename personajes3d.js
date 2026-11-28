@@ -2,17 +2,17 @@ const CHARACTERS = {
   akane: {
     name: 'Akane',
     role: 'MODELADO 3D & RIGGING',
-    src: 'assets/models/akane.glb',
+    src: 'akane.glb',
   },
   saori: {
     name: 'Saori',
     role: 'MODELADO 3D & RIGGING',
-    src: 'assets/models/saori.glb',
+    src: 'saori.glb',
   },
   kaito: {
     name: 'Kaito',
     role: 'MODELADO 3D & RIGGING',
-    src: 'assets/models/kaito.glb',
+    src: 'kaito.glb',
   },
 };
 
