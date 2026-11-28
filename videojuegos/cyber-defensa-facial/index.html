@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cyber-Defensa Facial (Head-Tracking AR) | Portafolio Ximena Arias</title>
+  <meta name="description" content="Videojuego arcade en Realidad Aumentada con Head-Tracking facial vía MediaPipe FaceMesh y estética gótico-futurista." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- MediaPipe FaceMesh & Camera Utils (CDN oficial para despliegue 100% estático) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Video oculto usado para capturar el stream de webcam -->
+  <video id="webcamVideo" class="hidden-video" playsinline muted autoplay></video>
+
+  <main class="ar-shell">
+    <!-- CABECERA Y CONTROLES PRINCIPALES -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a id="backToPortfolio" class="back-btn" href="../../indexparcial.html#videojuegos">
+          ← Volver al Portafolio
+        </a>
+        <div class="title-block">
+          <span class="eyebrow">HEAD-TRACKING AR · MEDIAPIPE</span>
+          <h1 class="game-title">CYBER-DEFENSA FACIAL</h1>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span id="trackingBadge" class="tracking-pill status-fallback">MODO TECLADO</span>
+        <button id="btnToggleInput" class="hud-btn" type="button" title="Alternar entre Cámara AR y Teclado/Mouse">
+          📷 USAR CÁMARA
+        </button>
+        <button id="btnAudio" class="hud-btn" type="button" title="Activar o silenciar sonido (M)">
+          🔊 AUDIO: ON
+        </button>
+        <button id="btnPause" class="hud-btn" type="button" title="Pausar juego (P / Esc)" disabled>
+          ⏸ PAUSA
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD SUPERPUESTO DE COMBATE -->
+    <section class="combat-hud" aria-label="Estado de combate">
+      <div class="hud-metric">
+        <span class="hud-label" id="pilotLabel">PILOTO 1</span>
+        <strong class="hud-value" id="hudScore">0</strong>
+      </div>
+
+      <div class="hud-shield-group">
+        <div class="shield-header">
+          <span class="hud-label">INTEGRIDAD DE ESCUDO</span>
+          <strong class="shield-text" id="hudLivesText">3 / 3</strong>
+        </div>
+        <div class="shield-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3" id="shieldProgress">
+          <div class="shield-segment active" data-seg="1"></div>
+          <div class="shield-segment active" data-seg="2"></div>
+          <div class="shield-segment active" data-seg="3"></div>
+        </div>
+      </div>
+
+      <div class="hud-metric hud-metric-right">
+        <span class="hud-label">OLEADA / RÉCORD</span>
+        <strong class="hud-value"><span id="hudWave">1</span> · <span id="hudBestTop">0</span></strong>
+      </div>
+    </section>
+
+    <!-- LIENZO AR + OVERLAYS DE ESTADO -->
+    <section class="stage-wrapper">
+      <canvas id="gameCanvas" width="900" height="540" aria-label="Arena de Cyber-Defensa Facial"></canvas>
+      <div class="crt-scanlines" aria-hidden="true"></div>
+
+      <!-- OVERLAY: LOADING_MODEL -->
+      <div id="loadingOverlay" class="overlay">
+        <div class="modal-card modal-compact">
+          <div class="modal-header">
+            <span class="modal-badge">INICIALIZANDO VISIÓN ARTIFICIAL</span>
+            <h2>CARGANDO SISTEMA AR</h2>
+          </div>
+          <div class="loader-bar">
+            <div class="loader-fill"></div>
+          </div>
+          <p id="loadingStatusText" class="modal-desc">
+            Cargando MediaPipe FaceMesh y verificando acceso a la cámara...
+          </p>
+          <button id="btnSkipLoading" class="action-btn btn-outline" type="button">
+            OMITIR Y USAR TECLADO
+          </button>
+        </div>
+      </div>
+
+      <!-- OVERLAY: MENU -->
+      <div id="menuOverlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span class="modal-badge">DEFENSA ORBITAL BIOMÉTRICA</span>
+            <h2>SELECCIÓN DE MISIÓN</h2>
+          </div>
+
+          <p id="cameraInfoBanner" class="camera-info-banner">
+            Mueve tu cabeza de izquierda a derecha para pilotar la nave carmesí. El disparo láser es automático.
+          </p>
+
+          <div class="menu-actions">
+            <button id="btnStart1P" class="action-btn btn-crimson" type="button">
+              1 JUGADOR (SUPERVIVENCIA AR)
+            </button>
+            <button id="btnStart2P" class="action-btn btn-outline" type="button">
+              2 JUGADORES LOCAL (DUELO POR TURNOS)
+            </button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-box">
+              <strong>HEAD-TRACKING AR</strong>
+              <span>Mueve el rostro izq/der frente a la cámara</span>
+            </div>
+            <div class="control-box">
+              <strong>RESPALDO TECLADO / MOUSE</strong>
+              <span><code>A</code> <code>D</code> · <code>←</code> <code>→</code> o puntero</span>
+            </div>
+          </div>
+
+          <div class="records-panel">
+            <div class="best-score-row">
+              <span>RÉCORD HISTÓRICO</span>
+              <strong id="menuBestScore">0 PTS</strong>
+            </div>
+            <div class="history-header">ÚLTIMAS PARTIDAS</div>
+            <ul id="menuHistoryList" class="history-list">
+              <li class="history-empty">Sin partidas registradas todavía.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY: PAUSED -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="modal-card modal-compact">
+          <div class="modal-header">
+            <span class="modal-badge">SISTEMA EN ESPERA</span>
+            <h2>JUEGO EN PAUSA</h2>
+          </div>
+          <p class="modal-desc">Presiona <code>P</code> o <code>ESC</code> para continuar defendiendo el sector.</p>
+          <div class="menu-actions">
+            <button id="btnResume" class="action-btn btn-crimson" type="button">REANUDAR</button>
+            <button id="btnQuitMenu" class="action-btn btn-outline" type="button">VOLVER AL MENÚ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY: RELEVO TURNO 2 (SOLO MODO 2P) -->
+      <div id="turnOverlay" class="overlay hidden">
+        <div class="modal-card modal-compact">
+          <div class="modal-header">
+            <span class="modal-badge">DUELO POR TURNOS · CAMBIO DE PILOTO</span>
+            <h2>TURNO DE PILOTO 2</h2>
+          </div>
+          <p id="turnSummaryText" class="modal-desc">Piloto 1 alcanzó 0 puntos. ¡Prepárate para superar la marca!</p>
+          <div class="menu-actions">
+            <button id="btnStartTurn2" class="action-btn btn-crimson" type="button">INICIAR RONDA PILOTO 2</button>
+            <button id="btnCancelTurn2" class="action-btn btn-outline" type="button">CANCELAR AL MENÚ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY: GAME_OVER -->
+      <div id="gameOverOverlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span id="gameOverBadge" class="modal-badge">ESCUDO DESTRUIDO</span>
+            <h2 id="gameOverTitle">GAME OVER</h2>
+          </div>
+
+          <p id="gameOverSummary" class="modal-desc">Puntuación final: 0 PTS</p>
+
+          <div class="end-stats-row">
+            <div class="stat-pill">
+              <span id="endScoreLabel">PUNTAJE OBTENIDO</span>
+              <strong id="endMatchScore">0 PTS</strong>
+            </div>
+            <div class="stat-pill highlight">
+              <span>MEJOR RÉCORD</span>
+              <strong id="endBestScore">0 PTS</strong>
+            </div>
+          </div>
+
+          <div class="records-panel">
+            <div class="history-header">HISTORIAL RECIENTE</div>
+            <ul id="endHistoryList" class="history-list"></ul>
+          </div>
+
+          <div class="menu-actions menu-actions-inline">
+            <button id="btnPlayAgain" class="action-btn btn-crimson" type="button">REINTENTAR</button>
+            <button id="btnBackMenu" class="action-btn btn-outline" type="button">MENÚ PRINCIPAL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLES TÁCTILES PARA MÓVIL / RESPALDO -->
+    <section class="touch-controls" aria-label="Controles táctiles laterales">
+      <button type="button" class="touch-move-btn" data-dir="left" aria-label="Mover izquierda">◀ IZQUIERDA</button>
+      <span class="touch-hint">Disparo automático activo</span>
+      <button type="button" class="touch-move-btn" data-dir="right" aria-label="Mover derecha">DERECHA ▶</button>
+    </section>
+
+    <footer class="controls-footer">
+      <span><code>P</code> / <code>ESC</code> Pausar</span>
+      <span><code>A</code> / <code>D</code> o <code>←</code> / <code>→</code> Mover (respaldo)</span>
+      <span><code>M</code> Silenciar</span>
+    </footer>
+  </main>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
