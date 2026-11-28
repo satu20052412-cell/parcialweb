@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vuelo Extremo 3D</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="game-shell">
+      <div id="game-container"></div>
+
+      <div id="menu-screen" class="screen visible">
+        <div class="panel panel-large">
+          <div class="brand-block">
+            <div class="brand-badge">✈</div>
+            <div>
+              <p class="eyebrow">Carrera en el cielo</p>
+              <h1>Vuelo Extremo 3D</h1>
+            </div>
+          </div>
+
+          <div class="menu-row">
+            <label for="level-select">Nivel</label>
+            <select id="level-select" aria-label="Selecciona un nivel"></select>
+          </div>
+
+          <div class="score-box">
+            <span>Mejor puntuación</span>
+            <strong id="best-score">0</strong>
+          </div>
+
+          <button id="play-button" class="primary-button">JUGAR</button>
+
+          <div class="instruction-list">
+            <h2>Controles</h2>
+            <ul>
+              <li>W / ↑: subir</li>
+              <li>S / ↓: descender</li>
+              <li>A / ←: girar izquierda</li>
+              <li>D / →: girar derecha</li>
+              <li>Shift: impulso</li>
+              <li>Esc: pausar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-brand">Vuelo Extremo 3D</div>
+          <div class="hud-controls">
+            <button id="pause-button" class="pause-button" aria-label="Pausar partida">⏸</button>
+          </div>
+          <div class="hud-metrics">
+            <span>Puntuación: <strong id="score-value">0</strong></span>
+            <span>Monedas: <strong id="coin-value">0</strong></span>
+            <span>Anillos: <strong id="ring-value">0</strong></span>
+            <span>Tiempo: <strong id="time-value">0</strong>s</span>
+            <span>Nivel: <strong id="level-value">1</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="meter-block">
+            <span>Energía</span>
+            <div class="meter-bar">
+              <div id="energy-fill" class="meter-fill energy-fill"></div>
+            </div>
+          </div>
+          <div class="meter-block small-block">
+            <span>Velocidad</span>
+            <div class="meter-bar speed-bar">
+              <div id="speed-fill" class="meter-fill speed-fill"></div>
+            </div>
+            <small id="speed-label">0 km/h</small>
+          </div>
+        </div>
+      </div>
+
+      <div id="message-box" class="message-box hidden"></div>
+      <div id="next-target" class="next-target hidden">Siguiente anillo</div>
+
+      <div id="pause-screen" class="screen hidden">
+        <div class="panel panel-small">
+          <h2>Juego pausado</h2>
+          <button id="resume-button" class="primary-button">CONTINUAR</button>
+          <button id="pause-menu-button" class="secondary-button">MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+
+      <div id="end-screen" class="screen hidden">
+        <div class="panel panel-small">
+          <h2 id="end-title">Victoria</h2>
+          <p id="end-summary">¡Has completado el circuito!</p>
+          <button id="restart-button" class="primary-button">REINICIAR</button>
+          <button id="menu-button" class="secondary-button">MENÚ</button>
+        </div>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Controles táctiles">
+        <button data-key="ArrowLeft" class="touch-btn left">◀</button>
+        <button data-key="ArrowUp" class="touch-btn up">▲</button>
+        <button data-key="ArrowDown" class="touch-btn down">▼</button>
+        <button data-key="ArrowRight" class="touch-btn right">▶</button>
+        <button data-key="Shift" class="touch-btn boost">BOOST</button>
+      </div>
+    </div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
