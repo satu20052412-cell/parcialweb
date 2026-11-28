@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fútbol 2D Atari | Portafolio Ximena Arias</title>
+  <meta name="description" content="Videojuego de Fútbol 2D estilo retro-arcade Atari con física de colisiones, modo 1P vs IA y 2P local." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <main class="arcade-shell">
+    <!-- BARRA SUPERIOR / NAVEGACIÓN -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a id="backToPortfolio" class="back-btn" href="../../indexparcial.html#videojuegos">
+          <span>← Volver al Portafolio</span>
+        </a>
+        <div class="title-block">
+          <span class="eyebrow">ARCADE ATARI EDITION</span>
+          <h1 class="game-title">FÚTBOL 2D ATARI</h1>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span id="modeIndicator" class="mode-pill">MODO: MENÚ</span>
+        <button id="btnAudio" class="hud-btn" type="button" title="Silenciar o activar audio (M)">🔊 AUDIO: ON</button>
+        <button id="btnPause" class="hud-btn" type="button" title="Pausar partida (P / Esc)" disabled>⏸ PAUSA</button>
+        <button id="btnRestart" class="hud-btn hud-btn-danger" type="button" title="Reiniciar partido (R)" disabled>↻ REINICIAR</button>
+      </div>
+    </header>
+
+    <!-- HUD MARCADOR Y TEMPORIZADOR -->
+    <section class="scoreboard-hud" aria-label="Marcador del partido">
+      <div class="team-box team-p1">
+        <span class="team-tag" id="p1Label">J1 CARMESÍ</span>
+        <strong class="team-score" id="scoreP1">0</strong>
+      </div>
+
+      <div class="match-center-hud">
+        <div class="timer-display" id="timerDisplay">01:30</div>
+        <div class="goal-limit-badge" id="goalLimitBadge">META: 5 GOLES</div>
+      </div>
+
+      <div class="team-box team-p2">
+        <strong class="team-score" id="scoreP2">0</strong>
+        <span class="team-tag" id="p2Label">CPU / J2</span>
+      </div>
+    </section>
+
+    <!-- LIENZO DE JUEGO Y OVERLAYS -->
+    <section class="stage-wrapper">
+      <canvas id="gameCanvas" width="900" height="540" aria-label="Cancha de Fútbol 2D Atari"></canvas>
+      <div class="crt-scanlines" aria-hidden="true"></div>
+
+      <!-- OVERLAY: MENÚ PRINCIPAL -->
+      <div id="menuOverlay" class="overlay">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span class="modal-badge">ESTADIO CYBER-ATARI 1978</span>
+            <h2>SELECCIÓN DE PARTIDO</h2>
+          </div>
+
+          <div class="config-row">
+            <div class="config-field">
+              <label for="difficultySelect">DIFICULTAD IA</label>
+              <select id="difficultySelect" class="cyber-select">
+                <option value="easy">NOVATO (IA Lenta)</option>
+                <option value="medium" selected>PRO (IA Equilibrada)</option>
+                <option value="hard">LEYENDA (IA Táctica)</option>
+              </select>
+            </div>
+            <div class="config-field">
+              <label for="durationSelect">DURACIÓN</label>
+              <select id="durationSelect" class="cyber-select">
+                <option value="60">1:00 MIN</option>
+                <option value="90" selected>1:30 MIN</option>
+                <option value="120">2:00 MIN</option>
+              </select>
+            </div>
+            <div class="config-field">
+              <label for="goalLimitSelect">LÍMITE DE GOLES</label>
+              <select id="goalLimitSelect" class="cyber-select">
+                <option value="3">3 GOLES</option>
+                <option value="5" selected>5 GOLES</option>
+                <option value="7">7 GOLES</option>
+                <option value="0">SIN LÍMITE</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btnStart1P" class="action-btn btn-crimson" type="button">
+              1 JUGADOR VS MÁQUINA
+            </button>
+            <button id="btnStart2P" class="action-btn btn-outline" type="button">
+              2 JUGADORES LOCAL
+            </button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-box">
+              <strong>J1 CARMESÍ</strong>
+              <span>Mover: <code>W</code> <code>A</code> <code>S</code> <code>D</code></span>
+            </div>
+            <div class="control-box">
+              <strong>J2 ACERO (2P)</strong>
+              <span>Mover: <code>↑</code> <code>←</code> <code>↓</code> <code>→</code></span>
+            </div>
+          </div>
+
+          <!-- RÉCORD Y ÚLTIMAS PARTIDAS -->
+          <div class="records-panel">
+            <div class="best-score-row">
+              <span>RÉCORD HISTÓRICO</span>
+              <strong id="menuBestScore">0 PTS</strong>
+            </div>
+            <div class="history-header">ÚLTIMAS PARTIDAS</div>
+            <ul id="menuHistoryList" class="history-list">
+              <li class="history-empty">Sin partidas registradas todavía.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY: PAUSA -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="modal-card modal-compact">
+          <div class="modal-header">
+            <span class="modal-badge">TIEMPO DETENIDO</span>
+            <h2>JUEGO EN PAUSA</h2>
+          </div>
+          <p class="modal-desc">Presiona <code>P</code> o <code>ESC</code> para reanudar el encuentro.</p>
+          <div class="menu-actions">
+            <button id="btnResume" class="action-btn btn-crimson" type="button">CONTINUAR</button>
+            <button id="btnPauseRestart" class="action-btn btn-outline" type="button">REINICIAR PARTIDO</button>
+            <button id="btnQuitToMenu" class="action-btn btn-ghost" type="button">MENÚ PRINCIPAL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY: FIN DE PARTIDA (GAME_OVER / VICTORY) -->
+      <div id="endOverlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span id="endStateBadge" class="modal-badge">FINAL DEL PARTIDO</span>
+            <h2 id="endTitle">¡VICTORIA!</h2>
+          </div>
+
+          <p id="endSummary" class="modal-desc">Marcador final: 0 - 0</p>
+
+          <div class="end-stats-row">
+            <div class="stat-pill">
+              <span>PUNTUACIÓN</span>
+              <strong id="endMatchPoints">0 PTS</strong>
+            </div>
+            <div class="stat-pill highlight">
+              <span>MEJOR RÉCORD</span>
+              <strong id="endBestScore">0 PTS</strong>
+            </div>
+          </div>
+
+          <div class="records-panel">
+            <div class="history-header">HISTORIAL RECIENTE</div>
+            <ul id="endHistoryList" class="history-list"></ul>
+          </div>
+
+          <div class="menu-actions menu-actions-inline">
+            <button id="btnPlayAgain" class="action-btn btn-crimson" type="button">REVANCHA</button>
+            <button id="btnEndMenu" class="action-btn btn-outline" type="button">MENÚ PRINCIPAL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLES TÁCTILES EN PANTALLA (MÓVIL / TABLET) -->
+    <section class="touch-deck" aria-label="Controles táctiles en pantalla">
+      <div class="touch-pad-group">
+        <span class="touch-label">J1 CARMESÍ</span>
+        <div class="dpad">
+          <button type="button" class="dpad-btn dpad-up" data-touch-code="KeyW" aria-label="Jugador 1 Arriba">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-touch-code="KeyA" aria-label="Jugador 1 Izquierda">◀</button>
+          <button type="button" class="dpad-btn dpad-down" data-touch-code="KeyS" aria-label="Jugador 1 Abajo">▼</button>
+          <button type="button" class="dpad-btn dpad-right" data-touch-code="KeyD" aria-label="Jugador 1 Derecha">▶</button>
+        </div>
+      </div>
+
+      <div class="touch-pad-group" id="touchPadP2">
+        <span class="touch-label">J2 ACERO</span>
+        <div class="dpad">
+          <button type="button" class="dpad-btn dpad-up" data-touch-code="ArrowUp" aria-label="Jugador 2 Arriba">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-touch-code="ArrowLeft" aria-label="Jugador 2 Izquierda">◀</button>
+          <button type="button" class="dpad-btn dpad-down" data-touch-code="ArrowDown" aria-label="Jugador 2 Abajo">▼</button>
+          <button type="button" class="dpad-btn dpad-right" data-touch-code="ArrowRight" aria-label="Jugador 2 Derecha">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls-footer">
+      <span><code>P</code> / <code>ESC</code> Pausar</span>
+      <span><code>R</code> Reiniciar</span>
+      <span><code>M</code> Silenciar</span>
+    </footer>
+  </main>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
