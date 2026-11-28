@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 Pixel Xmas Pong 2D 🎅</title>
+  <!-- Fuente pixel retro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Contenedor del Gabinete Arcade Navideño -->
+  <div class="arcade-cabinet">
+    <header class="game-header">
+      <h1 class="pixel-title">🎄 PIXEL XMAS PONG 🎅</h1>
+      <div class="header-info">
+        <span class="badge">❄️ EDICIÓN NAVIDEÑA ❄️</span>
+        <button id="muteBtn" class="arcade-btn-small" title="Activar/Desactivar Cascabeleo">🔔 SONIDO: ON</button>
+      </div>
+    </header>
+
+    <!-- Área del Juego y Canvas -->
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+      <!-- Superposición de líneas de TV / Scanlines CRT retro -->
+      <div class="scanlines"></div>
+
+      <!-- PANTALLA: MENÚ PRINCIPAL -->
+      <div id="mainMenu" class="overlay">
+        <div class="modal-card">
+          <h2 class="glow-text">🎁 TORNEO NAVIDEÑO 🎁</h2>
+          <p class="desc-text">¡Elige tu desafío para salvar la Navidad!</p>
+          
+          <div class="menu-buttons">
+            <button id="btn1Player" class="arcade-btn btn-santa">🎅 1 JUGADOR (VS CPU)</button>
+            <button id="btn2Players" class="arcade-btn btn-elf">🧝 2 JUGADORES (SANTA VS ELFO)</button>
+          </div>
+
+          <div class="difficulty-select">
+            <label for="diffSelect">OPONENTE CPU:</label>
+            <select id="diffSelect" class="arcade-select">
+              <option value="easy">🦌 Rodolfo el Reno (Fácil)</option>
+              <option value="medium" selected>🧝 Duende Travieso (Normal)</option>
+              <option value="hard">😈 El Grinch Veloz (Difícil)</option>
+            </select>
+          </div>
+
+          <div class="controls-legend">
+            <div class="control-col">
+              <strong>🎅 SANTA (Rojo P1)</strong>
+              <span>Subir: [ W ]</span>
+              <span>Bajar: [ S ]</span>
+            </div>
+            <div class="control-col">
+              <strong>🧝 ELFO / CPU (Verde P2)</strong>
+              <span>Subir: [ ↑ ]</span>
+              <span>Bajar: [ ↓ ]</span>
+            </div>
+          </div>
+          <p class="hint-text">🏆 ¡Gana el primero en conseguir 7 regalos! 🎁</p>
+        </div>
+      </div>
+
+      <!-- PANTALLA: PAUSA -->
+      <div id="pauseMenu" class="overlay hidden">
+        <div class="modal-card">
+          <h2 class="glow-text">☕ PAUSA JUNTO AL FUEGO 🔥</h2>
+          <p class="desc-text">Presiona ESPACIO o P para continuar jugando</p>
+          <div class="menu-buttons">
+            <button id="btnResume" class="arcade-btn btn-santa">CONTINUAR JUGANDO</button>
+            <button id="btnQuit" class="arcade-btn btn-secondary">VOLVER AL MENÚ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA: FIN DE PARTIDA -->
+      <div id="gameOverMenu" class="overlay hidden">
+        <div class="modal-card">
+          <h2 id="winnerText" class="glow-text">¡FELIZ NAVIDAD!</h2>
+          <p id="finalScoreText" class="desc-text">Regalos: 7 - 4</p>
+          <div class="menu-buttons">
+            <button id="btnPlayAgain" class="arcade-btn btn-santa">JUGAR OTRA VEZ 🎁</button>
+            <button id="btnBackMenu" class="arcade-btn btn-secondary">MENÚ PRINCIPAL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Estado Inferior -->
+    <footer class="game-footer">
+      <div class="footer-item"><span class="key-tag">P</span> o <span class="key-tag">ESPACIO</span> Pausar</div>
+      <div class="footer-item"><span class="key-tag">R</span> Lanzar Esfera</div>
+      <div class="footer-item"><span class="key-tag">M</span> Silenciar Campanas</div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

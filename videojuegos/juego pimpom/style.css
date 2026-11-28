@@ -1,0 +1,392 @@
+/* ========================================================
+   ESTILOS RETRO ARCADE NAVIDEÑOS - PIXEL XMAS PONG 2D
+   ======================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+:root {
+  --bg-color: #080e18;
+  --xmas-red: #d90429;
+  --xmas-red-light: #ef233c;
+  --xmas-green: #2d6a4f;
+  --xmas-green-light: #52b788;
+  --xmas-gold: #ffd166;
+  --snow-white: #ffffff;
+  --ice-blue: #90e0ef;
+  --arcade-border: #3a151b;
+  --card-bg: rgba(12, 22, 36, 0.95);
+  --pixel-shadow: 4px 4px 0px #000;
+}
+
+body {
+  background-color: var(--bg-color);
+  background-image: 
+    radial-gradient(circle at 50% 15%, #182848 0%, #080e18 85%);
+  color: #f1f5f9;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  overflow-x: hidden;
+}
+
+/* Contenedor principal estilo máquina arcade navideña */
+.arcade-cabinet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #111a28;
+  padding: 22px;
+  border-radius: 12px;
+  border: 5px solid #2d6a4f;
+  box-shadow: 
+    0 0 25px rgba(217, 4, 41, 0.35),
+    0 0 45px rgba(45, 106, 79, 0.25),
+    0 20px 50px rgba(0, 0, 0, 0.85);
+  max-width: 860px;
+  width: 100%;
+  position: relative;
+}
+
+/* Borde superior estilo bastón de caramelo decorativo */
+.arcade-cabinet::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 20px;
+  right: 20px;
+  height: 6px;
+  background: repeating-linear-gradient(
+    45deg,
+    #d90429,
+    #d90429 10px,
+    #ffffff 10px,
+    #ffffff 20px
+  );
+  border-radius: 3px;
+}
+
+/* Cabecera del juego */
+.game-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pixel-title {
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  color: var(--xmas-gold);
+  text-shadow: 3px 3px 0px #000, 0 0 12px rgba(255, 209, 102, 0.6);
+}
+
+.header-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  font-size: 0.55rem;
+  background: #1b4332;
+  color: #ffffff;
+  padding: 6px 10px;
+  border: 2px solid #52b788;
+  border-radius: 4px;
+  text-shadow: 1px 1px 0px #000;
+}
+
+/* Botón pequeño de sonido/campanitas */
+.arcade-btn-small {
+  background: #2b2d42;
+  color: var(--xmas-gold);
+  border: 2px solid #ffd166;
+  font-family: inherit;
+  font-size: 0.55rem;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0px #000;
+  transition: all 0.1s ease;
+}
+
+.arcade-btn-small:hover {
+  background: #d90429;
+  color: #fff;
+  border-color: #fff;
+}
+
+.arcade-btn-small:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0;
+}
+
+/* Área del Canvas & Envoltura */
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 800 / 500;
+  background: #050a12;
+  border: 4px solid #1b4332;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.95), 0 0 15px rgba(82, 183, 136, 0.2);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Efecto Scanlines CRT sutil */
+.scanlines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.16),
+    rgba(0, 0, 0, 0.16) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Menús superpuestos */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(4, 9, 18, 0.88);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  backdrop-filter: blur(3px);
+  transition: opacity 0.2s ease;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  background: var(--card-bg);
+  border: 4px solid var(--xmas-gold);
+  box-shadow: 6px 6px 0px #000, 0 0 30px rgba(255, 209, 102, 0.3);
+  padding: 24px;
+  text-align: center;
+  max-width: 90%;
+  width: 530px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.glow-text {
+  font-size: 1.15rem;
+  color: var(--xmas-gold);
+  text-shadow: 2px 2px 0px #000, 0 0 12px rgba(255, 209, 102, 0.6);
+  line-height: 1.4;
+}
+
+.desc-text {
+  font-size: 0.62rem;
+  color: #d8e2dc;
+  line-height: 1.5;
+}
+
+/* Botones arcade navideños */
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arcade-btn {
+  font-family: inherit;
+  font-size: 0.7rem;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-radius: 4px;
+  font-weight: bold;
+  box-shadow: 4px 4px 0px #000;
+  transition: all 0.1s ease;
+  letter-spacing: 0.5px;
+}
+
+/* Botón Santa (Rojo Festivo) */
+.arcade-btn.btn-santa {
+  background: var(--xmas-red);
+  color: #ffffff;
+  border: 3px solid #ffffff;
+}
+
+.arcade-btn.btn-santa:hover {
+  background: var(--xmas-red-light);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #000;
+}
+
+.arcade-btn.btn-santa:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #000;
+}
+
+/* Botón Elfo (Verde Pino) */
+.arcade-btn.btn-elf {
+  background: #2d6a4f;
+  color: #ffffff;
+  border: 3px solid var(--xmas-gold);
+}
+
+.arcade-btn.btn-elf:hover {
+  background: #40916c;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #000;
+}
+
+.arcade-btn.btn-elf:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #000;
+}
+
+/* Botón Secundario (Cacao Navideño) */
+.arcade-btn.btn-secondary {
+  background: #6a040f;
+  color: #ffd8d8;
+  border: 3px solid #d90429;
+}
+
+.arcade-btn.btn-secondary:hover {
+  background: #9d0208;
+}
+
+/* Selector de dificultad */
+.difficulty-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.58rem;
+  flex-wrap: wrap;
+}
+
+.arcade-select {
+  background: #14213d;
+  color: var(--xmas-gold);
+  font-family: inherit;
+  font-size: 0.58rem;
+  padding: 8px 12px;
+  border: 2px solid var(--xmas-gold);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+.arcade-select:focus {
+  border-color: #ffffff;
+}
+
+/* Leyenda de controles */
+.controls-legend {
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+  margin-top: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 12px;
+  border: 2px dashed #40916c;
+  border-radius: 4px;
+  font-size: 0.52rem;
+  text-align: left;
+}
+
+.control-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-col strong {
+  color: #ef233c;
+  margin-bottom: 2px;
+}
+
+.control-col:nth-child(2) strong {
+  color: #52b788;
+}
+
+.hint-text {
+  font-size: 0.52rem;
+  color: #ffe6a7;
+}
+
+/* Pie de pantalla / Atajos */
+.game-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.footer-item {
+  font-size: 0.53rem;
+  color: #a8dadc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key-tag {
+  background: #1b4332;
+  color: var(--xmas-gold);
+  border: 1px solid #52b788;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 0.53rem;
+}
+
+/* Adaptación responsive */
+@media (max-width: 600px) {
+  .pixel-title {
+    font-size: 0.95rem;
+  }
+  .arcade-btn {
+    font-size: 0.6rem;
+    padding: 10px 12px;
+  }
+  .controls-legend {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .footer-item {
+    font-size: 0.48rem;
+  }
+}
