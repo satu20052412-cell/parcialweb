@@ -1,6 +1,6 @@
-import { AudioSystem } from './modules/audio.js';
-import { StorageManager } from './modules/storage.js';
-import { FaceTracker } from './modules/tracker.js';
+import { AudioSystem } from './audio.js';
+import { StorageManager } from './storage.js';
+import { FaceTracker } from './tracker.js';
 
 const CANVAS_WIDTH = 900;
 const CANVAS_HEIGHT = 540;
